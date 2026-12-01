@@ -243,8 +243,9 @@ def charge_customer_off_session(stripe_module, payment, customer_id,
 
     try:
         payment_intent = stripe_module.PaymentIntent.create(**params)
-        payment.payment_intent_id = payment_intent.id
-        payment.save(update_fields=['payment_intent_id'])
+        if hasattr(payment_intent, 'id'):
+            payment.payment_intent_id = payment_intent.id
+            payment.save(update_fields=['payment_intent_id'])
     except stripe_module.CardError as e:
         json_body = getattr(e, 'json_body', None) or {}
         err = json_body.get('error') if isinstance(json_body, dict) else None
@@ -311,6 +312,9 @@ def payment_update_from_intent(request, payment_intent, payment):
         method = payment_method_code_from_intent(payment_intent)
         if method:
             payment.method = method
+        # update payment_intent_id if changed
+        if hasattr(payment_intent, 'id') and payment_intent.id != payment.payment_intent_id:
+            payment.payment_intent_id = payment_intent.id
     else:
         payment.response_code = 0
         payment.response_reason_code = 0
