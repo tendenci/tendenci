@@ -1,7 +1,7 @@
 from decimal import Decimal
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
-
+import stripe
 from django.contrib.auth.models import AnonymousUser
 from django.http import HttpResponse
 from django.test import RequestFactory, SimpleTestCase, TestCase, override_settings
@@ -207,6 +207,7 @@ class ChargeCustomerOffSessionTests(TestCase):
         payment.invoice.stripe_connected_account.return_value = (None, None)
 
         stripe_module = MagicMock()
+        stripe_module.error = stripe.error
         stripe_module.PaymentIntent.create.return_value = SimpleNamespace(
             status='succeeded',
             created=42,
@@ -243,6 +244,8 @@ class ChargeCustomerOffSessionTests(TestCase):
         payment.description = 'RP'
         payment.invoice.stripe_connected_account.return_value = (None, None)
         stripe_module = MagicMock()
+        stripe_module.error = stripe.error
+        stripe_module.CardError = stripe.CardError
         stripe_module.PaymentIntent.create.return_value = SimpleNamespace(
             status='succeeded',
             created=42,
@@ -273,6 +276,8 @@ class ChargeCustomerOffSessionTests(TestCase):
         payment.invoice.stripe_connected_account.return_value = (None, None)
 
         stripe_module = MagicMock()
+        stripe_module.error = stripe.error
+        stripe_module.CardError = stripe.CardError
         stripe_module.PaymentIntent.create.return_value = SimpleNamespace(
             status='succeeded', created=42, latest_charge='ch_x')
 
@@ -297,6 +302,8 @@ class ChargeCustomerOffSessionTests(TestCase):
             'acct_standard', 'standard')
 
         stripe_module = MagicMock()
+        stripe_module.error = stripe.error
+        stripe_module.CardError = stripe.CardError
         stripe_module.PaymentIntent.create.return_value = SimpleNamespace(
             status='succeeded', created=42, latest_charge='ch_x')
 
