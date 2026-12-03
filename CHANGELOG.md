@@ -1,3 +1,11 @@
+### 16.42 [2026-12-02]
+
+* Upgraded to Zoom 4.0.0 for Zoom Meeting SDK integration (Zoom increased the minimum API version requirement to 4.0.0 on November 7th, 2026) (Thanks to @bje-).
+* Updated event registration behavior when the "Can Register Again" setting is turned off: 1) Allowed guest registration. 2) Required a unique email address for each registrant to prevent a member's email from being reused for their guests.
+* Implemented additional Stripe fixes (Thanks to @rockinrobstar).
+* Other bugfixes.
+
+
 ### 16.41 [2026-11-17]
 
 * Bumped gunicorn from 25.1.0 to 27.0.1.
