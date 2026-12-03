@@ -447,6 +447,10 @@
           {% trans "No upcoming event registrations." %}
           {% endif %}
           
+          {% if request.user == profile.user %}
+          <div><a href="{% url "event.myevents" %}?show=past"">{% trans "View My Past Events" %}</a></div>
+          {% endif %}
+          
           
            {% if request.user.is_superuser and upcoming_events %}
            <div style="margin: 1em;">

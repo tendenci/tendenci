@@ -6,6 +6,8 @@
 {% load perm_tags %}
 {% load search_tags %}
 
+{% block title %}{% firstof MODULE_EVENTS_LABEL trans 'Event - My Events' %}{% endblock %}
+
 {% block extra_head %}
 {{ block.super }}
 <link rel="stylesheet" href="{% static 'css/events.css' %}">
@@ -25,17 +27,16 @@
     {% endif %}
     
     <a href="/profiles/">Edit Profile</a>
-    
-    
-    <ul class="list-inline">
-      <li><a class="show-all-link" href="{% url "event.myevents" %}?all=true">{% trans "ALL EVENTS" %}</a></li>
-      <li><a class="show-all-link" href="{% url "event.myevents" %}">{% trans "UPCOMING EVENTS" %}</a></li>
-    </ul>
   </div>
 
    
   
   <div class="col-sm-8 col-sm-offset-2">
+   <ul class="nav nav-tabs" style="margin: 30px 0px;">
+	  <li role="presentation"{% if show == "all" %} class="active"{% endif %}><a href="{% url "event.myevents" %}?show=all">{% trans "ALL EVENTS" %}</a></li>
+	  <li role="presentation"{% if show == "upcoming" %} class="active"{% endif %}><a href="{% url "event.myevents" %}?show=upcoming">{% trans "UPCOMING EVENTS" %}</a></li>
+	  <li role="presentation"{% if show == "past" %} class="active"{% endif %}><a href="{% url "event.myevents" %}?show=past">{% trans "PAST EVENTS" %}</a></li>
+	</ul>
     
     {% autopaginate events 10 %}
     
@@ -43,7 +44,14 @@
       {% for event in events %}
       {% search_result event %}
       {% empty %}
-      {% trans "You're not registered for any upcoming events." %}<a href="{% url 'events' %}">{% trans "View our upcoming events!" %}</a>
+      {% if show == "upcoming" %}
+      {% trans "You're not registered for any upcoming events." %} <br />
+      <a href="{% url 'events' %}">{% trans "View our upcoming events!" %}</a>
+      {% elif show == "past" %}
+      {% trans "You didn't register for any events in the past." %}
+      {% else %}
+      {% trans "You're not registered for any events." %}
+      {% endif %}
       {% endfor %}
     </div>
     

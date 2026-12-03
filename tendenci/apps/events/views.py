@@ -6081,15 +6081,13 @@ def myevents(request, template_name='events/myevents.html'):
     """ Logged-in user's registered events"""
     events = Event.objects.filter(registration__registrant__email=request.user.email,
                                   registration__registrant__cancel_dt=None).distinct()
-    if 'all' not in request.GET:
+    show = request.GET.get('show', 'all')
+    if show == 'upcoming':
         events = events.exclude(end_dt__lt=timezone.now())
-        show = 'True'
-    else:
-        show = None
+    elif show == 'past':
+        events = events.filter(end_dt__lt=timezone.now())
 
     events = events.order_by('-start_dt')
-
-    #types = Type.objects.all().order_by('name')
 
     EventLog.objects.log()
 
