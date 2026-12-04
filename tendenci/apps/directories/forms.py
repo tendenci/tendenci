@@ -21,6 +21,7 @@ from tendenci.apps.base.fields import EmailVerificationField, CountrySelectField
 from tendenci.apps.regions.models import Region
 from tendenci.apps.site_settings.utils import get_setting
 from tendenci.apps.files.validators import FileValidator
+from tendenci.apps.base.utils import sanitize_rich_text
 
 
 ALLOWED_LOGO_EXT = (
@@ -473,6 +474,9 @@ class DirectoryForm(TendenciBaseForm):
             object_id=directory.pk).delete()
 
         return directory
+
+    def clean_body(self):
+        return sanitize_rich_text(self.cleaned_data["body"])
 
 
 class DirectoryPricingForm(forms.ModelForm):

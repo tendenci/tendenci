@@ -13,6 +13,7 @@ from tendenci.apps.base.fields import EmailVerificationField, CountrySelectField
 from tendenci.apps.base.forms import CustomCatpchaField
 from tendenci.apps.base.forms import FormControlWidgetMixin
 from tendenci.apps.industries.models import Industry
+from tendenci.apps.base.utils import sanitize_rich_text
 
 ALLOWED_FILE_EXT = (
     '.doc',
@@ -296,6 +297,18 @@ class ResumeForm(TendenciBaseForm):
             if extension.lower() not in ALLOWED_FILE_EXT:
                 raise forms.ValidationError(_('The file must be of doc, docx, pdf, or rtf format.'))
         return resume
+
+    def clean_description(self):
+        return sanitize_rich_text(self.cleaned_data["description"])
+
+    def clean_experience(self):
+        return sanitize_rich_text(self.cleaned_data["experience"])
+
+    def clean_skills(self):
+        return sanitize_rich_text(self.cleaned_data["skills"])
+
+    def clean_education(self):
+        return sanitize_rich_text(self.cleaned_data["education"])
 
     def clean(self):
         cleaned_data = super().clean()

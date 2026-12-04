@@ -17,6 +17,7 @@ import socket
 from PIL import Image
 from io import BytesIO, StringIO
 import requests
+import nh3
 # from pdfminer.pdfparser import PDFParser
 # from pdfminer.pdfdocument import PDFDocument
 # from pdfminer.pdfpage import PDFPage
@@ -78,6 +79,16 @@ STOP_WORDS = ['able','about','across','after','all','almost','also','am',
 
 ORIENTATION_EXIF_TAG_KEY = 274
 
+
+def sanitize_rich_text(html: str, link_rel: str = "noopener noreferrer") -> str:
+    return nh3.clean(
+        html,
+        tags=settings.ALLOWED_TAGS,
+        attributes=settings.ALLOWED_ATTRIBUTES,
+        url_schemes={"http", "https", "mailto"},  # Blocks javascript: and data: URIs
+        link_rel=link_rel,
+        strip_comments=True,
+    )
 
 def is_ajax(request):
     return request.META.get('HTTP_X_REQUESTED_WITH') == 'XMLHttpRequest'
