@@ -10,6 +10,8 @@ from tendenci.apps.perms.admin import TendenciBaseModelAdmin
 from tendenci.apps.files.models import File, MultipleFile, FilesCategory
 from tendenci.apps.files.forms import MultiFileForm, FilewithCategoryForm, FileCategoryForm
 from tendenci.apps.theme.templatetags.tendenci_static import static
+from tendenci.apps.perms.utils import has_perm
+from tendenci.apps.base.http import Http403
 
 
 class FileAdmin(TendenciBaseModelAdmin):
@@ -103,6 +105,8 @@ class MultipleFileAdmin(admin.ModelAdmin):
         return extra_urls + urls
 
     def add_multiple_file_view(self, request):
+        if not has_perm(request.user, 'files.change_file'):
+            raise Http403
         form = MultiFileForm(request=request)
 
         if request.method == 'POST':
@@ -115,11 +119,14 @@ class MultipleFileAdmin(admin.ModelAdmin):
                     string = 'Successfully uploaded %s files.' % counter
                     messages.success(request, _(string) )
                 return redirect(reverse('admin:files_file_changelist'))
+        context = dict(
+            # Include standard admin variables (header, user, permissions, sidebar)
+            self.admin_site.each_context(request),
+            adminform=form,
+        )
         return render_to_resp(request=request,
             template_name='admin/files/file/multiple_file_upload.html',
-            context={
-            'adminform': form
-        })
+            context=context)
 
     def changelist_view(self, request, extra_context=None):
         return redirect(reverse('admin:multiplefile_add'))

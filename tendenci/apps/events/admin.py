@@ -3,10 +3,8 @@ import time as ttime
 
 from django import forms
 from django.contrib import admin, messages
-from django.db import models
-from django.db.models import Count
 from django.urls import reverse
-from django.urls import path, re_path
+from django.urls import re_path
 from django.http import HttpResponse, Http404, HttpResponseRedirect, StreamingHttpResponse
 from django.shortcuts import redirect, get_object_or_404
 from django.utils.encoding import iri_to_uri
@@ -32,6 +30,8 @@ from tendenci.apps.site_settings.utils import delete_settings_cache, get_setting
 from tendenci.apps.perms.admin import TendenciBaseModelAdmin
 from tendenci.apps.theme.templatetags.tendenci_static import static
 from tendenci.apps.base.utils import tcurrency
+from tendenci.apps.perms.utils import has_perm
+from tendenci.apps.base.http import Http403
 
 
 class EventAdmin(TendenciBaseModelAdmin):
@@ -262,6 +262,9 @@ class CustomRegFormAdmin(admin.ModelAdmin):
         """
         Output a CSV file to the browser containing the entries for the form.
         """
+        if not has_perm(request.user, 'events.view_customregformentry'):
+            raise Http403
+
         form = get_object_or_404(CustomRegForm, id=regform_id)
         if not form.has_regconf:
             raise Http404
@@ -328,6 +331,8 @@ class StandardRegFormAdmin(admin.ModelAdmin):
         return extra_urls + urls
 
     def edit_regform_view(self, request):
+        if not has_perm(request.user, 'events.change_event'):
+            raise Http403
         form = StandardRegAdminForm(request.POST or None)
         if request.method == 'POST' and form.is_valid():
             form.apply_changes()
@@ -335,9 +340,14 @@ class StandardRegFormAdmin(admin.ModelAdmin):
             messages.success(request, "Successfully updated Standard Registration Form")
             return redirect(reverse('admin:standardregform_edit'))
 
+        context = dict(
+            # Include standard admin variables (header, user, permissions, sidebar)
+            self.admin_site.each_context(request),
+            adminform=form,
+        )
         return render_to_resp(request=request,
             template_name='admin/events/standardregform/standard_reg_form_edit.html',
-            context={'adminform': form})
+            context=context)
 
     def changelist_view(self, request, extra_context=None):
         return redirect(reverse('admin:standardregform_edit'))

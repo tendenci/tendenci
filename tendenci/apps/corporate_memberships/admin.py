@@ -5,11 +5,10 @@ from django.http import HttpResponseRedirect
 from django.contrib.admin import SimpleListFilter
 from django.utils.formats import date_format
 from django.utils.translation import gettext_lazy as _
-from django.urls import path, re_path
+from django.urls import re_path
 from django.shortcuts import get_object_or_404, redirect
 from django.utils.safestring import mark_safe
 from django.contrib import messages
-from django.contrib.admin import SimpleListFilter
 
 from tendenci.apps.corporate_memberships.models import (
     CorporateMembershipType,
@@ -33,7 +32,8 @@ from tendenci.apps.base.utils import tcurrency
 from tendenci.apps.event_logs.models import EventLog
 from tendenci.apps.site_settings.utils import get_setting
 from tendenci.apps.theme.templatetags.tendenci_static import static
-from tendenci.apps.perms.utils import update_perms_and_save
+from tendenci.apps.perms.utils import update_perms_and_save, has_perm
+from tendenci.apps.base.http import Http403
 
 
 class CorporateMembershipTypeAdmin(TendenciBaseModelAdmin):
@@ -550,6 +550,8 @@ class NoticeAdmin(admin.ModelAdmin):
         """
         Make a clone of this notice.
         """
+        if not has_perm(request.user, 'corporate_memberships.change_notice'):
+            raise Http403
         notice = get_object_or_404(Notice, pk=pk)
         notice_clone = Notice()
 

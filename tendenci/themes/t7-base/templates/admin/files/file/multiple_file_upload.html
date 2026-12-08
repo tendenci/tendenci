@@ -12,6 +12,7 @@
 {% block breadcrumbs %}
 <ul class="breadcrumb">
 <li><a href="{% url 'admin:index' %}">{% trans 'Home' %}</a></li>
+<li><a href="{% url 'admin:app_list' 'files' %}">{% trans 'Files' %}</a></li>
 <li>{% trans 'Multiple File Upload' %}</li>
 </ul>
 {% endblock %}

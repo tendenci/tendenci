@@ -605,6 +605,8 @@ class MembershipDefaultAdmin(admin.ModelAdmin):
         Renew membership and redirect to
         membershipdefault change page.
         """
+        if not self.has_change_permission(request):
+            raise Http403
         m = get_object_or_404(MembershipDefault, pk=pk)
         m.renew(request_user=request.user)
         m.send_email(request, 'renewal')
@@ -625,6 +627,8 @@ class MembershipDefaultAdmin(admin.ModelAdmin):
         Disapprove membership and redirect to
         membershipdefault change page.
         """
+        if not self.has_change_permission(request):
+            raise Http403
         m = get_object_or_404(MembershipDefault, pk=pk)
         is_renewal = m.is_renewal()
         m.disapprove(request_user=request.user)
@@ -646,6 +650,8 @@ class MembershipDefaultAdmin(admin.ModelAdmin):
         Expire membership and redirect to
         membershipdefault change page.
         """
+        if not self.has_change_permission(request):
+            raise Http403
         m = get_object_or_404(MembershipDefault, pk=pk)
         m.expire(request_user=request.user)
 
@@ -912,6 +918,8 @@ class NoticeAdmin(admin.ModelAdmin):
         """
         Make a clone of this notice.
         """
+        if not has_perm(request.user, 'memberships.change_notice'):
+            raise Http403
         notice = get_object_or_404(Notice, pk=pk)
         notice_clone = Notice()
 

@@ -5,6 +5,7 @@
 {% block breadcrumbs %}
 <ul class="breadcrumb">
 <li><a href="{% url 'admin:index' %}">{% trans 'Home' %}</a></li>
+<li><a href="{% url 'admin:app_list' 'events' %}">{% trans 'Events' %}</a></li>
 <li>{% trans 'Standard Registration Form' %}</li>
 </ul>
 {% endblock %}

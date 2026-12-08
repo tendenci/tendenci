@@ -18,8 +18,10 @@ from tendenci.apps.site_settings.utils import get_setting
 from tendenci.apps.theme.templatetags.tendenci_static import static
 from tendenci.apps.forms_builder.forms.models import Form, Field, FieldEntry, Pricing, FormEntry
 from tendenci.apps.forms_builder.forms.forms import FormAdminForm, FormForField, PricingForm
-from tendenci.apps.forms_builder.forms.utils import form_entries_to_csv_writer, iter_form_entries
+from tendenci.apps.forms_builder.forms.utils import iter_form_entries
 from tendenci.apps.event_logs.models import EventLog
+from tendenci.apps.perms.utils import has_perm
+from tendenci.apps.base.http import Http403
 
 import os
 import mimetypes
@@ -161,6 +163,8 @@ class FormAdmin(TendenciBaseModelAdmin):
         """
         Output a CSV file to the browser containing the entries for the form.
         """
+        if not has_perm(request.user, 'forms.view_formentry'):
+            raise Http403
         form = get_object_or_404(Form, id=form_id)
         EventLog.objects.log()
         response = StreamingHttpResponse(
@@ -175,6 +179,8 @@ class FormAdmin(TendenciBaseModelAdmin):
         """
         Output the file for the requested field entry.
         """
+        if not has_perm(request.user, 'forms.view_formentry'):
+            raise Http403
         field = get_object_or_404(FieldEntry, id=field_entry_id)
 
         base_name = os.path.basename(field.value)
