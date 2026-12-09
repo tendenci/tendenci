@@ -1098,7 +1098,8 @@ class CorpMembership(TendenciBaseModel):
         field_names = [field.name for field in self.__class__._meta.fields]
         ignore_fields = ['id', 'renewal', 'renew_dt', 'status', 'donation_amount',
                          'status_detail', 'approved', 'approved_denied_dt', 'expiration_dt',
-                         'approved_denied_user', 'anonymous_creator', 'donation']
+                         'approved_denied_user', 'anonymous_creator', 'donation',
+                         'payment_method']
         for field in ignore_fields:
             field_names.remove(field)
 
