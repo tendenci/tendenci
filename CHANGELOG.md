@@ -1,3 +1,10 @@
+### 16.43 [2026-12-09]
+
+* **SECURITY**: 1) Sanitized rich text body/description for directories and resumes to prevent potential XSS attacks submitted by malicious users if configured to allow regular logged-in users to add their directories and resumes. 2) Enforced module permissions on admin custom views (membership admin renew, expire and disapprove) to ensure staff users can only access views they have explicit permissions for. 
+* Features: Added a "Past Events" tab to the My Events page.
+* Other bugfixes.
+
+
 ### 16.42 [2026-12-02]
 
 * Upgraded to Zoom 4.0.0 for Zoom Meeting SDK integration (Zoom increased the minimum API version requirement to 4.0.0 on November 7th, 2026) (Thanks to @bje-).
