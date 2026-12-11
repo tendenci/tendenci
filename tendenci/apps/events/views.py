@@ -253,6 +253,19 @@ def zoom(request, event_id, template_name="events/zoom.html"):
         messages.add_message(request, messages.WARNING, msg_string)
         return HttpResponseRedirect(reverse('event', args=[event.pk]))
 
+    # Check in the registrant.
+    # Moved "zoom_check_in" from the JavaScript code block in templates/events/include/zoom.js to here.
+    # ZoomMtg.init({
+    # ...
+    # success: (success) => {
+    #     '{% execute_method registrant "zoom_check_in" event %}'
+    # },
+    # The JavaScript code block above might look like the `execute_method` is called
+    # after ZoomMtg.init runs successfully in the user's browser. However,
+    # the template tag actually gets called when Django renders the template on the server,
+    # before the content is sent to the user's browser. 
+    # So, the code '{% execute_method registrant "zoom_check_in" event %}' makes no sense in there.
+    registrant.zoom_check_in(event)
     return render_to_resp(request=request, template_name=template_name, context={
         'event': event,
         'registrant': registrant
