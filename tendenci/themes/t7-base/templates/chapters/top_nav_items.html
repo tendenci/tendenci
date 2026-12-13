@@ -1,5 +1,6 @@
 {% load base_tags %}
 {% load perm_tags %}
+{% load chapter_filters %}
 
 {% has_perm user site_settings.change_setting as can_edit_setting %}
 {% has_perm user chapters.add_chapter as can_add_chapter %}
@@ -98,7 +99,7 @@
                 </ul>
 
                 {% if app_object %}
-                    {% with app_object|args:request.user|call:'is_chapter_leader' as is_chapter_leader %}
+                    {% with app_object|is_chapter_leader:request.user as is_chapter_leader %}
                     {% if can_view_chapter or can_edit_chapter or is_chapter_leader %}
                         <ul class="list-unstyled content-dropdown-col col-sm-6 col-xs-12">
                             <li>
