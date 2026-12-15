@@ -3,6 +3,7 @@ import codecs
 from csv import reader
 import charset_normalizer
 import traceback
+import re
 
 from django import forms
 from django.contrib.auth.models import User
@@ -35,6 +36,7 @@ from tendenci.apps.memberships.widgets import (
     CustomRadioSelect, TypeExpMethodWidget)
 from tendenci.apps.payments.fields import PaymentMethodModelChoiceField
 from tendenci.apps.emails.models import Email
+from tendenci.apps.base.utils import sanitize_rich_text
 from .fields import ChapterMembershipTypeModelChoiceField
 from .models import Notice, ChapterMembershipImport
 from .widgets import ChapterNoticeTimeTypeWidget
@@ -176,6 +178,10 @@ class EmailChapterMemberForm(FormControlWidgetMixin, forms.ModelForm):
         body = self.cleaned_data['body']
         err_msg = ''
 
+        # {% load base_tags %} is not allowed
+        if re.search(r'{%\s+load\s+base_tags\s+%}', body):
+            raise forms.ValidationError(_(f'Invalid template tag "load".'))
+
         try:
             # check if it is a valid template
             template = Template(body)
@@ -186,7 +192,8 @@ class EmailChapterMemberForm(FormControlWidgetMixin, forms.ModelForm):
         if err_msg:
             err_msg = err_msg.replace('django.template.exceptions.', '')
             raise forms.ValidationError(_(f'{err_msg} - Invalid token.'))
-        return body
+
+        return sanitize_rich_text(body)
 
 
 class ChapterMembershipTypeForm(TendenciBaseForm):

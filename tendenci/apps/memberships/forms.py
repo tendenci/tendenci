@@ -2,6 +2,7 @@ import decimal
 from datetime import datetime
 import requests
 import charset_normalizer
+import re
 
 from django import forms
 from django.contrib.auth.models import User
@@ -49,6 +50,7 @@ from tendenci.apps.emails.models import Email
 from tendenci.apps.base.utils import validate_email
 from tendenci.apps.base.utils import get_timezone_choices, generate_random_password
 from tendenci.apps.regions.models import Region
+from tendenci.apps.base.utils import sanitize_rich_text
 
 
 THIS_YEAR = datetime.today().year
@@ -397,6 +399,14 @@ class EmailMembersForm(FormControlWidgetMixin, forms.ModelForm):
         else:
             self.fields['body'].widget.mce_attrs['app_instance_id'] = 0
 
+    def clean_body(self):
+        body = self.cleaned_data['body']
+        # {% load base_tags %} is not allowed
+        if re.search(r'{%\s+load\s+base_tags\s+%}', body):
+            raise forms.ValidationError(_(f'Invalid template tag "load".'))
+        return sanitize_rich_text(body)
+        
+
 
 class MessageForm(FormControlWidgetMixin, forms.ModelForm):
     recipient_type = forms.ChoiceField(
@@ -435,6 +445,13 @@ class MessageForm(FormControlWidgetMixin, forms.ModelForm):
             self.fields['body'].widget.mce_attrs['app_instance_id'] = self.instance.id
         else:
             self.fields['body'].widget.mce_attrs['app_instance_id'] = 0
+
+    def clean_body(self):
+        body = self.cleaned_data['body']
+        # {% load base_tags %} is not allowed
+        if re.search(r'{%\s+load\s+base_tags\s+%}', body):
+            raise forms.ValidationError(_(f'Invalid template tag "load".'))
+        return sanitize_rich_text(body)
 
 
 class MembershipDefaultUploadForm(forms.ModelForm):
