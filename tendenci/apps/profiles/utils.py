@@ -2,7 +2,7 @@ import re
 import time as ttime
 from datetime import datetime, date, time
 from string import digits
-from random import choice
+from secrets import choice
 from decimal import Decimal
 import dateutil.parser as dparser
 import pytz

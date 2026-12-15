@@ -1,5 +1,5 @@
 import datetime
-import random
+import secrets
 import re
 import hashlib
 import uuid
@@ -139,7 +139,7 @@ class RegistrationManager(models.Manager):
         username and a random salt.
 
         """
-        salt = hashlib.sha1(str(random.random()).encode()).hexdigest()[:5]
+        salt = str(secrets.token_hex(16))
         activation_key = hashlib.sha1((salt + str(uuid.uuid4())).encode()).hexdigest()
         return self.create(user=user,
                            activation_key=activation_key)
