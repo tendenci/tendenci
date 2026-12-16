@@ -1067,6 +1067,8 @@ def user_groups_edit(request, username, form_class=UserGroupsForm, template_name
 def user_role_edit(request, username, membership_id, form_class=GroupMembershipEditForm, template_name="profiles/edit_role.html"):
     user = get_object_or_404(User, username=username)
     membership = get_object_or_404(GroupMembership, id=membership_id)
+    if not membership.group.is_member(user):
+        raise Http404
 
     try:
         profile = Profile.objects.get(user=user)
@@ -1076,17 +1078,19 @@ def user_role_edit(request, username, membership_id, form_class=GroupMembershipE
     if not profile.allow_edit_by(request.user):
         raise Http403
 
-    if not has_perm(request.user,'user_groups.view_group', membership.group):
+    if not has_perm(request.user, 'user_groups.change_group', membership.group):
         raise Http403
 
+    form = form_class(request.POST or None, instance=membership)
+                      
+    if not request.user.is_superuser:
+        del form.fields['status_detail']
+
     if request.method == 'POST':
-        form = form_class(request.POST, instance=membership)
         if form.is_valid():
             form.save()
             messages.add_message(request, messages.SUCCESS, _('Successfully edited membership for %(g)s' % {'g':membership.group}))
             return HttpResponseRedirect("{}{}".format(reverse('profile', args=[user.username]),'#userview-groups'))
-    else:
-        form = form_class(instance=membership)
 
     return render_to_resp(request=request, template_name=template_name, context={
                             'form': form,
