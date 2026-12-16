@@ -753,6 +753,8 @@ def photos_batch_edit(request, photoset_id=0, template_name="photos/batch-edit.h
 
     if request.method == "POST":
         photo = Image.objects.get(pk=request.POST['id'])
+        if photo.photoset != photo_set:
+            raise Http403
 
         form = PhotoBatchEditForm(request.POST, instance=photo)
 
