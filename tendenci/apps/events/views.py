@@ -4309,6 +4309,9 @@ def today_redirect(request):
 
 @login_required
 def types(request, template_name='events/types/index.html'):
+    if not has_perm(request.user, 'events.change_type'):
+        raise Http403
+
     TypeFormSet = modelformset_factory(Type, form=TypeForm, extra=2, can_delete=True)
 
     if request.method == 'POST':
@@ -4353,6 +4356,11 @@ def types(request, template_name='events/types/index.html'):
 
 @login_required
 def reassign_type(request, type_id, form_class=ReassignTypeForm, template_name='events/types/reassign.html'):
+    # this view is used at admin backend
+    # superuser required
+    if not request.user.is_superuser:
+        raise Http403
+
     type = get_object_or_404(Type, pk=type_id)
 
     form = form_class(request.POST or None, type_id=type.id)
