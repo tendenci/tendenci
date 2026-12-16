@@ -5985,7 +5985,7 @@ def edit_addon(request, event_id, addon_id, template_name="events/addons/edit.ht
     if not has_perm(request.user,'events.change_event', event):
         raise Http404
 
-    addon = get_object_or_404(Addon, pk=addon_id)
+    addon = get_object_or_404(Addon, event=event, pk=addon_id)
 
     options_set = AddonOption.objects.filter(addon=addon)
     extra_form = 0
