@@ -1927,6 +1927,8 @@ def add(request, year=None, month=None, day=None, is_template=False, parent_even
 
             if request.POST.get('repeat_of'):
                 event = get_object_or_404(Event, id=request.POST.get('repeat_of'))
+                if not has_perm(request.user, 'events.view_event', event):
+                    raise Http403
 
                 new_event = copy_event(event, request.user, set_repeat_of=True)
 

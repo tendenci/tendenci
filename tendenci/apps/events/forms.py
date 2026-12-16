@@ -2738,7 +2738,7 @@ class RegConfPricingBaseModelFormSet(BaseModelFormSet):
         return_data = super().clean()
         # check and make sure the total of registration limit specified for each pricing
         # not exceed the limit set for this event
-        pricing = getattr(self.forms[0], 'instance', None)
+        pricing = getattr(self.forms[0], 'instance', None) if self.forms else None
         if pricing and hasattr(pricing, 'reg_conf') and pricing.reg_conf:
             limit = pricing.reg_conf.limit
             if limit > 0:
