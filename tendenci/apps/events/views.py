@@ -2852,7 +2852,7 @@ def register(request, event_id=0,
     pricing = None
     default_pricing = None
     if is_table and pricing_id:
-        pricing = get_object_or_404(RegConfPricing, pk=pricing_id)
+        pricing = get_object_or_404(RegConfPricing, pk=pricing_id, reg_conf=reg_conf)
         pricings = RegConfPricing.objects.filter(id=pricing_id)
         event.free_event = pricing.price <=0
         if pricing.allow_member and not (pricing.allow_user or pricing.allow_anonymous):
