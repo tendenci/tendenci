@@ -137,6 +137,7 @@ urlpatterns = [
     #     views.cancel_registration, name='event.cancel_registration'),
 
     re_path(r'^%s/types/$' % urlpath, views.types, name='event.types'),
+    re_path(r'^%s/reassign_type/(?P<type_id>\d+)$' % urlpath, views.reassign_type, name='event.reassign_type'),
 
     # registrant badge
     re_path(r'^%s/registrants/(?P<registrant_id>\d+)/badge/$' % urlpath, views.registrant_badge, name='registrant.badge'),

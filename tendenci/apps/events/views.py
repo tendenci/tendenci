@@ -4351,6 +4351,23 @@ def types(request, template_name='events/types/index.html'):
         context={'formset': formset})
 
 
+@login_required
+def reassign_type(request, type_id, form_class=ReassignTypeForm, template_name='events/types/reassign.html'):
+    type = get_object_or_404(Type, pk=type_id)
+
+    form = form_class(request.POST or None, type_id=type.id)
+
+    if request.method == 'POST':
+        if form.is_valid():
+            type.event_set.update(type=form.cleaned_data['type'])
+            msg_string = 'Successfully reassigned events from type "{}" to type "{}".'.format(type, form.cleaned_data['type'])
+            messages.add_message(request, messages.SUCCESS, _(msg_string))
+            return redirect('event.search')
+
+    return render_to_resp(request=request, template_name=template_name,
+        context={'type': type, 'form': form})
+
+
 @is_enabled('events')
 def global_registrant_search(request, template_name='events/registrants/global-search.html'):
     if not has_perm(request.user, 'events.view_registrant'):
