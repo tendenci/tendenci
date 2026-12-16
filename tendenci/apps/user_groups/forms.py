@@ -250,7 +250,7 @@ class GroupPermissionForm(forms.ModelForm):
 class GroupMembershipEditForm(forms.ModelForm):
     class Meta:
         model = GroupMembership
-        fields = ('role', 'status', 'status_detail')
+        fields = ('role', 'status_detail')
 
 
 class MessageForm(forms.Form):
