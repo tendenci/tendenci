@@ -258,6 +258,7 @@ def transaction_receipt(request, rp_id, payment_transaction_id, rp_guid=None,
         rp = get_object_or_404(RecurringPayment, pk=rp_id, guid=rp_guid)
 
     payment_transaction = get_object_or_404(PaymentTransaction,
+                                            recurring_payment=rp,
                                             pk=payment_transaction_id,
                                             status=True)
     if rp.platform == 'authorizenet':
