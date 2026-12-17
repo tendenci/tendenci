@@ -1447,55 +1447,6 @@ class MembershipDefault(TendenciBaseModel):
                 group=self.membership_type.group
             ).delete()
 
-    def get_or_create_user(self, **kwargs):
-        """
-        Return a user that's newly created or already existed.
-        Return new or existing user.
-
-        If username is passed.  It uses the username to return
-        an existing user record or creates a new user record.
-
-        If a password is passed; it is only used in order to
-        create a new user account.
-        """
-        from tendenci.apps.memberships.utils import spawn_username
-
-        un = kwargs.get('username', '')
-        pw = kwargs.get('password', '')
-        fn = kwargs.get('first_name', '')
-        ln = kwargs.get('last_name', '')
-        em = kwargs.get('email', '')
-
-        user = None
-        created = False
-
-        # get user -------------
-        if hasattr(self, 'user'):
-            user = self.user
-        elif un:
-            # created = False
-            [user] = User.objects.filter(
-                username=un)[:1] or [None]
-        elif em:
-            [user] = User.objects.filter(
-                email=em).order_by('-pk')[:1] or [None]
-
-        if not user:
-            created = True
-            user = User.objects.create_user(**{
-                'username': un or spawn_username(fn[:1], ln),
-                'email': em,
-                'password': pw or hashlib.sha1(em.encode()).hexdigest()[:6]
-            })
-
-            user.first_name = fn
-            user.last_name = ln
-            user.save()
-
-            Profile.objects.create_profile(user)
-
-        return user, created
-
     def in_grace_period(self):
         """ Returns True if a member's expiration date has passed but status detail is still active.
         """
@@ -2068,11 +2019,6 @@ class MembershipDefault(TendenciBaseModel):
         can_approve = can_approve or request.user.profile.is_superuser
 
         if can_approve:
-
-            self.user, created = self.get_or_create_user()
-            if created:
-                send_welcome_email(self.user)
-
             self.approve(request)
             Notice.send_notice(
                 request=request,
