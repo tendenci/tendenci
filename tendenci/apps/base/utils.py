@@ -80,6 +80,11 @@ STOP_WORDS = ['able','about','across','after','all','almost','also','am',
 ORIENTATION_EXIF_TAG_KEY = 274
 
 
+def gravatar_hash(email):
+        email_encoded = email.strip().lower().encode('utf-8')
+        return hashlib.sha256(email_encoded).hexdigest()
+
+
 def sanitize_rich_text(html: str, link_rel: str = "noopener noreferrer") -> str:
     return nh3.clean(
         html,

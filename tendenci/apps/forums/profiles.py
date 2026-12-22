@@ -6,6 +6,7 @@ from django.utils.translation import gettext_lazy as _
 from . import defaults, util
 from .compat import get_image_field_class
 from tendenci.apps.site_settings.utils import get_setting
+from tendenci.apps.base.utils import gravatar_hash
 
 
 TZ_CHOICES = [(float(x[0]), x[1]) for x in (
@@ -65,14 +66,12 @@ class PybbProfile(models.Model):
         except Exception:
             return str(self)
 
-    def getMD5(self):
-        m = hashlib.md5()
-        m.update(self.user.email.encode())
-        return m.hexdigest()
-
     def get_gravatar_url(self):
+        if not self.user.email:
+            return ''
+
         size = defaults.PYBB_AVATAR_WIDTH
         default = get_setting('site', 'global', 'siteurl') +  defaults.PYBB_DEFAULT_AVATAR_URL
-        gravatar_url = "//www.gravatar.com/avatar/" + self.getMD5() + "?"
+        gravatar_url = "https://gravatar.com/avatar/" + gravatar_hash(self.user.email) + "?"
         gravatar_url += urlencode({'d':default, 's':str(size)})
         return gravatar_url

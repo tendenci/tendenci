@@ -31,7 +31,7 @@ from tendenci.apps.theme.templatetags.tendenci_static import static
 from tendenci.apps.perms.utils import has_perm
 from tendenci.apps.industries.models import Industry
 from tendenci.apps.perms.object_perms import ObjectPermission
-from tendenci.apps.base.utils import get_timezone_choices
+from tendenci.apps.base.utils import get_timezone_choices, gravatar_hash
 #from tendenci.apps.user_groups.models import Group
 from tendenci.apps.regions.models import Region
 
@@ -758,11 +758,6 @@ class Profile(Person):
             if role in self.roles():
                 return role
 
-    def getMD5(self):
-        m = hashlib.md5()
-        m.update(self.user.email.encode())
-        return m.hexdigest()
-
     def get_gravatar_url(self, size):
         if self.photo:
             photo_url = self.get_photo_url(size=size)
@@ -798,7 +793,7 @@ class Profile(Person):
         if get_setting('module', 'users', 'disablegravatar'):
             return default or static(settings.GAVATAR_DEFAULT_URL)
 
-        gravatar_url = "//www.gravatar.com/avatar/" + self.getMD5() + "?"
+        gravatar_url = "https://gravatar.com/avatar/" + gravatar_hash(self.user.email) + "?"
         gravatar_url += urlencode({'d':default, 's':str(size)})
         return gravatar_url
 
