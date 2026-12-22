@@ -33,7 +33,7 @@ boto3==1.42.65
 django-timezone-field==7.2.1
 django-ses==4.7.2
 django-tastypie==0.15.1
-docutils==0.22.4
+docutils==0.23.1
 charset-normalizer==3.5.2
 psycopg2==2.9.11
 gunicorn==27.0.1
