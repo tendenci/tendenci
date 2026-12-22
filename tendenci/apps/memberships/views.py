@@ -2012,7 +2012,7 @@ def membership_default_corp_pre_add(request, cm_id=None,
                 if form.auth_method == 'secret_code':
                     # secret code hash
                     random_string = generate_random_password(
-                                    length=4,
+                                    length=8,
                                     allowed_chars='abcdefghjkmnpqrstuvwxyz')
                     request.session['corp_hash_random_string'] = random_string
                     secret_code = form.cleaned_data['secret_code']
