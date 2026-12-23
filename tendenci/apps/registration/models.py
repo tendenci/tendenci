@@ -13,7 +13,7 @@ from django.contrib.sites.models import Site
 from django.utils import timezone
 
 
-SHA1_RE = re.compile(r'^[a-f0-9]{40}$')
+SHA256_RE = re.compile(r'^[a-f0-9]{40}$')
 
 
 class RegistrationManager(models.Manager):
@@ -47,7 +47,7 @@ class RegistrationManager(models.Manager):
         # Make sure the key we're trying conforms to the pattern of a
         # SHA1 hash; if it doesn't, no point trying to look it up in
         # the database.
-        if SHA1_RE.search(activation_key):
+        if SHA256_RE.search(activation_key):
             try:
                 profile = self.get(activation_key=activation_key)
             except self.model.DoesNotExist:
@@ -140,7 +140,7 @@ class RegistrationManager(models.Manager):
 
         """
         salt = str(secrets.token_hex(16))
-        activation_key = hashlib.sha1((salt + str(uuid.uuid4())).encode()).hexdigest()
+        activation_key = hashlib.sha256((salt + str(uuid.uuid4())).encode()).hexdigest()[:40]
         return self.create(user=user,
                            activation_key=activation_key)
 
