@@ -254,7 +254,7 @@ class CorpProfile(TendenciBaseModel):
                               blank=True, default='')
     email = models.CharField(_('Email'), max_length=200,
                              blank=True, default='')
-    url = models.CharField(_('URL'), max_length=100, blank=True,
+    url = models.URLField(_('URL'), max_length=100, blank=True,
                            default='')
     secret_code = models.CharField(max_length=50, blank=True,
                                    default='')
