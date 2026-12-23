@@ -24,5 +24,5 @@ class SettingResource(TendenciResource):
         resource_name = 'setting'
         validation = TendenciValidation(form_class=SettingForm)
         list_allowed_methods = ['get']
-        detail_allowed_methods = ['get', 'put']
+        detail_allowed_methods = ['get',]
         fields = ['name', 'description', 'value', 'data_type', 'input_value']

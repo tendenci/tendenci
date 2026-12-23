@@ -49,8 +49,8 @@ class MembershipResource(TendenciResource):
         resource_name = 'membership'
         object_class = MembershipDefault
         validation = TendenciValidation(form_class=MembershipForm)
-        list_allowed_methods = ['get', 'post']
-        detail_allowed_methods = ['get', 'put', 'delete']
+        list_allowed_methods = ['get',]
+        detail_allowed_methods = ['get',]
 
     def get_object_list(self, request):
         """Membership list filtered by GET params
