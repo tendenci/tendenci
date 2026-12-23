@@ -26,5 +26,5 @@ class ProfileResource(TendenciResource):
         queryset = Profile.objects.filter(status=True)
         resource_name = 'profile'
         validation = TendenciValidation(form_class=ProfileForm)
-        list_allowed_methods = ['get', 'post']
-        detail_allowed_methods = ['get', 'post', 'put', 'delete']
+        list_allowed_methods = ['get',]
+        detail_allowed_methods = ['get',]

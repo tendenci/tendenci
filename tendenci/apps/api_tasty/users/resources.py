@@ -16,8 +16,8 @@ class UserResource(ModelResource):
         authorization = Authorization()
         authentication = DeveloperApiKeyAuthentication()
         validation = CleanedDataFormValidation(form_class=UserForm)
-        list_allowed_methods = ['get', 'post']
-        detail_allowed_methods = ['get', 'put', 'delete']
+        list_allowed_methods = ['get',]
+        detail_allowed_methods = ['get',]
         excludes = ['username', 'password']
 
     def dehydrate(self, bundle):
