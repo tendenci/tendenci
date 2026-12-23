@@ -3139,7 +3139,7 @@ class Event(TendenciBaseModel):
         with warning that credits should be configured
         on the child event(s) if added.
         """
-        return self.can_configure_credits and self.event_relationship == EventRelationship.PARENT
+        return self.can_configure_credits and self.event_relationship == self.EventRelationship.PARENT
 
     @property
     def sponsor(self):
