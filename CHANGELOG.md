@@ -1,3 +1,18 @@
+### 16.44 [2026-12-24]
+
+* **SECURITY**:
+1) Removed the "execute_method" template tag to prevent unauthorized code execution. 
+2) Sanitized the email body for messages sent to chapter members to prevent potential XSS attacks. 
+3) Updated the account activation key generator to use the secrets module instead of random for improved security, and upgraded the hashing algorithm from SHA-1 to SHA-256.
+4) Added missing permission checks for event copying (from repeat_of), event type assignments, and photo batch editing.
+5) Migrated the Gravatar identifier from MD5 to SHA-256.
+6) Changed the corporate profile URL field from CharField to URLField to mitigate XSS risks.
+7) Applied escape_csv to the *recaps* of membership, chapter membership, and user imports to prevent CSV formula injection attacks in case the original imported files contain malicious CSV formula.   
+* Added a deprecation warning to api_tasty, firstdata and firstdata4. Restricted allowed methods for api_tasty to "GET" only.
+* Fixed NameError in Event.allow_credit_configuration_with_warning (Thanks to @ToBeUnkn0wn)
+* Other bugfixes.
+
+
 ### 16.43 [2026-12-09]
 
 * **SECURITY**: 1) Sanitized rich text body/description for directories and resumes to prevent potential XSS attacks submitted by malicious users if configured to allow regular logged-in users to add their directories and resumes. 2) Enforced module permissions on admin custom views (membership admin renew, expire and disapprove) to ensure staff users can only access views they have explicit permissions for. 
