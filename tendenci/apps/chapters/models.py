@@ -2185,6 +2185,7 @@ class ChapterMembershipImport(BaseImport):
 
     def generate_recap(self):
         import csv
+        from tendenci.apps.base.utils import escape_csv
         if not self.recap_file and self.header_line:
             file_name = 'chapter_memberships_import_%d_recap.csv' % self.id
             file_path = '{}/{}'.format(os.path.split(self.upload_file.name)[0],
@@ -2202,12 +2203,15 @@ class ChapterMembershipImport(BaseImport):
                     mimport=self).order_by('row_num')
                 for idata in data_list:
                     data_dict = idata.row_data
+                    for k in header_row:
+                        if k in data_dict:
+                            data_dict[k] = escape_csv(data_dict[k])
                     if 'status' in data_dict:
                         del data_dict['status']
                     if 'status_detail' in data_dict:
                         del data_dict['status_detail']
-                    data_dict['action'] = idata.action_taken
-                    data_dict['error'] = idata.error
+                    data_dict['action'] = escape_csv(idata.action_taken)
+                    data_dict['error'] = escape_csv(idata.error)
 
                     recap_writer.writerow(data_dict)
 

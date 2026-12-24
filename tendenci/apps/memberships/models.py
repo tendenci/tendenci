@@ -2299,6 +2299,7 @@ class MembershipImport(models.Model):
 
     def generate_recap(self):
         import csv
+        from tendenci.apps.base.utils import escape_csv
         if not self.recap_file and self.header_line:
             file_name = 'membership_import_%d_recap.csv' % self.id
             file_path = '{}/{}'.format(os.path.split(self.upload_file.name)[0],
@@ -2316,8 +2317,8 @@ class MembershipImport(models.Model):
                     mimport=self).order_by('row_num')
                 for idata in data_list:
                     data_dict = idata.row_data
-                    row = [data_dict[k] for k in header_row if k in data_dict]
-                    row.extend([idata.action_taken, idata.error])
+                    row = [escape_csv(data_dict[k]) for k in header_row if k in data_dict]
+                    row.extend([escape_csv(idata.action_taken), escape_csv(idata.error)])
                     recap_writer.writerow(row)
             self.recap_file.name = file_path
             self.save()
