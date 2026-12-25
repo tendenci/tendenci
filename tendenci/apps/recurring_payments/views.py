@@ -38,7 +38,7 @@ def view_account(request, recurring_payment_id, guid=None,
     # only admin or user self can access this page
     if not (request.user.is_authenticated and
         (request.user.profile.is_superuser
-            or request.user.id == rp.user.id) or rp.guid == guid):
+            or (rp.user and request.user.id == rp.user.id)) or rp.guid == guid):
         raise Http403
 
     paid_payment_transactions = PaymentTransaction.objects.filter(
