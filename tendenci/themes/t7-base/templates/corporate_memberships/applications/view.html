@@ -114,7 +114,7 @@
                                             {{ field_obj.value|date:"long" }}
                                         {% else %}
                                             {% if field_obj.field_name == "url" %}
-                                                {{ field_obj.value|safe|urlize }}
+                                                {{ field_obj.value|urlize }}
                                             {% elif field_obj.field_name == "tax_exempt" %}
                                                 {{ field_obj.value|yesno:"Yes,No" }}
                                             {% else %}
