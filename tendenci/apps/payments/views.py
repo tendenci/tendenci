@@ -2,17 +2,15 @@ import logging
 
 from django.conf import settings
 from django.shortcuts import get_object_or_404
-from django.http import HttpResponseRedirect
+from django.http import HttpResponseRedirect, HttpResponse
 from django.contrib.auth.decorators import login_required
 from django.urls import reverse
 from django.utils.translation import gettext
 from django.contrib import messages
-from django.utils.http import url_has_allowed_host_and_scheme
 
 from tendenci.apps.theme.shortcuts import themed_response as render_to_resp
 from tendenci.apps.payments.forms import PaymentSearchForm
 from tendenci.apps.payments.models import Payment
-from tendenci.apps.payments.authorizenet.utils import prepare_authorizenet_sim_form
 from tendenci.apps.invoices.models import Invoice
 from tendenci.apps.base.http import Http403
 from tendenci.apps.event_logs.models import EventLog
@@ -27,6 +25,9 @@ def pay_online(request, invoice_id, guid="", merchant_account=None, template_nam
     invoice = get_object_or_404(Invoice, pk=invoice_id)
     if not invoice.allow_view_by(request.user, guid):
         raise Http403
+
+    if invoice.balance <= 0:
+        return HttpResponse(f"invalid amount: {invoice.balance}")
 
     if get_setting('module', 'payments', 'requires_confirm'):
         if not 'confirmed' in request.GET:
